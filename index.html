@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 <style>
-:root{--night:#101816;--slate:#22302D;--stone:#EEF0EC;--coral:#E2573B;--coral-ink:#B23B22;--fog:#C9D3CE;--butter:#F2C14E;--muted:#566360;
+:root{--night:#101816;--slate:#22302D;--stone:#EEF0EC;--coral:#E2573B;--coral-ink:#B23B22;--coral-btn:#C4452B;--fog:#C9D3CE;--butter:#F2C14E;--muted:#566360;
   --h:'Bricolage Grotesque',system-ui,sans-serif;--b:'DM Sans',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:clip}
@@ -36,9 +36,9 @@ nav{position:fixed;inset:14px 0 auto;z-index:50;display:flex;justify-content:cen
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--h);font-weight:800;font-size:21px;letter-spacing:-.04em;text-decoration:none}
 .links{display:flex;gap:26px;font-size:14px;font-weight:500}
 .links a{text-decoration:none;opacity:.82}.links a:hover{opacity:1;color:var(--butter)}
-.btn{display:inline-flex;align-items:center;gap:10px;background:var(--coral);color:#fff;border:0;border-radius:99px;padding:15px 26px;font:600 16px var(--b);text-decoration:none;cursor:pointer;
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--coral-btn);color:#fff;border:0;border-radius:99px;padding:15px 26px;font:600 16px var(--b);text-decoration:none;cursor:pointer;
   transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .2s;position:relative;will-change:transform}
-.btn:hover{background:#cf4a2f;box-shadow:0 14px 40px -10px rgba(226,87,59,.75)}
+.btn:hover{background:var(--coral-ink);box-shadow:0 14px 40px -10px rgba(226,87,59,.75)}
 .btn.small{padding:9px 18px;font-size:14px}
 .btn.ghost{background:transparent;border:1px solid rgba(238,240,236,.35);color:var(--stone)}
 .btn.ghost:hover{background:rgba(238,240,236,.1);box-shadow:none}
@@ -111,7 +111,7 @@ section.block{padding:clamp(86px,11vw,160px) 0}
 .step{position:sticky;top:calc(96px + var(--i)*26px);display:grid;grid-template-columns:120px 1fr 1fr;gap:30px;align-items:center;border-radius:30px;padding:clamp(26px,4vw,50px);margin-bottom:34px;min-height:250px;box-shadow:0 -14px 44px -26px rgba(16,24,22,.5)}
 .step h3{font-size:clamp(28px,3.4vw,46px)}
 .step p{font-size:17px}
-.s1{background:#fff}.s2{background:var(--fog)}.s3{background:var(--slate);color:var(--stone)}.s4{background:var(--coral);color:#fff}
+.s1{background:#fff}.s2{background:var(--fog)}.s3{background:var(--slate);color:var(--stone)}.s4{background:var(--coral-btn);color:#fff}.s4 .when{opacity:1}
 .phase{width:96px;height:96px}
 .when{display:block;font:600 11px var(--b);letter-spacing:.2em;text-transform:uppercase;opacity:.75;margin-bottom:8px}
 
@@ -132,7 +132,7 @@ section.block{padding:clamp(86px,11vw,160px) 0}
 .front strong{font-family:var(--h);font-size:clamp(28px,2.9vw,40px);line-height:1;letter-spacing:-.04em;margin-top:auto}
 .f1 .front{background:linear-gradient(160deg,#F2C14E,#E2573B);color:#22190f}
 .f2 .front{background:#EEF0EC;color:#22302D}
-.f3 .front{background:linear-gradient(200deg,#8FA39B,#22302D);color:#fff}
+.f3 .front{background:linear-gradient(200deg,#4E665E,#22302D);color:#fff}
 .art{margin-top:22px}
 .product h3{font-size:23px;margin-top:20px}
 .product p{color:var(--fog);font-size:15px}
