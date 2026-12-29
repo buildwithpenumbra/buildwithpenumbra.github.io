@@ -66,6 +66,24 @@ dialog img{max-height:calc(100vh - 110px);width:auto;margin:0 auto;border-radius
   header::after{right:-190px;top:-40px;opacity:.6}
 }
 @media (prefers-reduced-motion:reduce){.cover img{transition:none}}
+
+header{padding:16px 0 28px}
+header p{margin-top:12px;max-width:70ch;font-size:17px}
+.note{margin-top:12px;padding:5px 16px}
+header::after{display:none}
+header .wrap{text-align:center}
+header h1,header p{margin-inline:auto}
+header h1{max-width:20ch;font-size:clamp(34px,min(5vw,7.5svh),66px)}
+header nav{margin-bottom:18px;text-align:left}
+.orbit{height:clamp(250px,38svh,430px);perspective:1300px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:pan-y;user-select:none;margin-top:10px}
+.ring{position:relative;width:0;height:0;transform-style:preserve-3d}
+.eclipse{position:absolute;width:clamp(150px,22vw,250px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#0b110f;box-shadow:0 0 0 3px #F2A14E,0 0 70px 20px rgba(226,87,59,.65)}
+.sat{--w:clamp(112px,min(15vw,21svh),190px);position:absolute;width:var(--w);aspect-ratio:210/297;left:calc(var(--w) / -2);top:calc(var(--w) * -.71);border:0;padding:0;background:none;border-radius:8px;overflow:hidden;box-shadow:0 22px 40px rgba(0,0,0,.6)}
+.sat img{width:100%;height:100%;object-fit:cover}
+.pick{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:20px;position:relative;z-index:400}
+.pick>button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(238,240,236,.35);background:none;color:var(--stone)}
+.pick div{min-width:200px}.pick b{display:block;font:800 22px 'Bricolage Grotesque',sans-serif}
+#look{margin-top:6px;background:var(--coral-btn);border:0;color:#fff;border-radius:99px;padding:9px 22px;font-weight:600}
 </style>
 </head>
 <body>
@@ -74,6 +92,8 @@ dialog img{max-height:calc(100vh - 110px);width:auto;margin:0 auto;border-radius
   <h1>Five products we built to show you how we work.</h1>
   <p>One for each niche we work in, each with its own design. Your product would be built around your content and your audience.</p>
   <span class="note">These are sample concepts, not client work. Preview pages only.</span>
+  <div class="orbit" aria-roledescription="carousel" aria-label="Sample product covers"><div class="ring"><div class="eclipse"></div><button type="button" class="sat" data-slug="shortlist" data-name="The Shortlist" aria-label="The Shortlist"><img src="previews/shortlist-1.webp" alt="" draggable="false"></button><button type="button" class="sat" data-slug="client-kit" data-name="First Client Kit" aria-label="First Client Kit"><img src="previews/client-kit-1.webp" alt="" draggable="false"></button><button type="button" class="sat" data-slug="payday" data-name="Payday Plan" aria-label="Payday Plan"><img src="previews/payday-1.webp" alt="" draggable="false"></button><button type="button" class="sat" data-slug="deep-study" data-name="Deep Study" aria-label="Deep Study"><img src="previews/deep-study-1.webp" alt="" draggable="false"></button><button type="button" class="sat" data-slug="new-helper" data-name="Your New Helper" aria-label="Your New Helper"><img src="previews/new-helper-1.webp" alt="" draggable="false"></button></div></div>
+  <div class="pick"><button type="button" data-turn="-1" aria-label="Previous product">←</button><div><b id="pname" aria-live="polite"></b><button type="button" id="look">Look inside</button></div><button type="button" data-turn="1" aria-label="Next product">→</button></div>
 </div></header>
 <main class="wrap">
 <article class="sample" style="--c:#FFD23F">
@@ -150,6 +170,41 @@ function step(d){i=(i+d+4)%4;show()}
 document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{set=b.dataset.set;i=+b.dataset.i;show();v.showModal()}));
 v.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.step)step(+b.dataset.step);else if((b&&'close' in b.dataset)||e.target===v)v.close()});
 v.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+/* orbit */
+{
+  const orbit = document.querySelector('.orbit'), sats = [...orbit.querySelectorAll('.sat')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = Math.PI * 2 / sats.length;
+  let ang = 0, goal = null, from = null, moved = 0, down = null, hold = 0, front = -1, seen = true;
+  const mod = n => ((n % sats.length) + sats.length) % sats.length;
+  const bring = i => { const want = -i * STEP; goal = want + Math.round((ang - want) / (Math.PI * 2)) * Math.PI * 2; hold = performance.now() + 7000; };
+  const open = i => document.querySelector(`.cover[data-set="${sats[i].dataset.slug}"]`).click();
+  orbit.addEventListener('pointerdown', e => { from = e.clientX; moved = 0; goal = null; down = e.target.closest('.sat'); });
+  addEventListener('pointermove', e => { if (from === null) return; const d = e.clientX - from; ang += d * .006; moved += Math.abs(d); from = e.clientX; });
+  addEventListener('pointerup', () => { if (from === null) return; from = null; if (moved >= 8) { bring(front); } });
+  addEventListener('pointercancel', () => from = null);
+  sats.forEach((s, i) => s.addEventListener('click', e => { if (e.detail && moved >= 8) return; i === front ? open(i) : bring(i); }));
+  document.querySelectorAll('[data-turn]').forEach(b => b.addEventListener('click', () => { const base = goal === null ? front : mod(Math.round(-goal / STEP)); bring(mod(base + +b.dataset.turn)); }));
+  document.getElementById('look').addEventListener('click', () => open(front));
+  new IntersectionObserver(([e]) => seen = e.isIntersecting).observe(orbit);
+  (function spin(now = 0) {
+    if (seen) {
+      if (goal !== null) ang += (goal - ang) * (calm ? 1 : .08);
+      else if (from === null && !calm && now > hold && !orbit.matches(':hover') && !document.getElementById('viewer').open) ang += .0035;
+      const r = Math.min(orbit.clientWidth * .37, 340);
+      let best = -2, f = 0;
+      sats.forEach((s, i) => {
+        const a = ang + i * STEP, z = Math.cos(a);
+        s.style.transform = `translate3d(${Math.sin(a) * r}px,${z * 8}px,${z * r * .45}px) rotateY(${Math.sin(a) * 26}deg)`;
+        s.style.filter = `brightness(${.38 + .62 * (z + 1) / 2})`; s.style.zIndex = Math.round(z * 100) + 200;
+        if (z > best) { best = z; f = i; }
+      });
+      orbit.querySelector('.eclipse').style.zIndex = 200;
+      if (f !== front) { front = f; document.getElementById('pname').textContent = sats[f].dataset.name; }
+    }
+    requestAnimationFrame(spin);
+  })();
+}
 </script>
 </body>
 </html>
